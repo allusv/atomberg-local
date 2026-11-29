@@ -55,7 +55,7 @@ Each fan is identified by its stable `device_id` (its Wi-Fi MAC), which both tra
 - **Light** — LED underlight: on/off on all lit models, **brightness** on dimmable models, and **warm / cool / daylight** as selectable *effects* on the decorative Aris models
 - **Switch** — Sleep mode, Prefer Bluetooth
 - **Select** — Timer (Off / 1 / 2 / 3 / 6 hours)
-- **Sensor** — Connection (Wi-Fi / Bluetooth / Offline) and BLE signal (diagnostic)
+- **Sensor** — Connection (Wi-Fi / Bluetooth / Offline) and BLE signal (diagnostic); M1 fans also report cumulative runtime and energy
 
 Which light controls appear depends on the fan model (below).
 
@@ -81,7 +81,7 @@ Unknown series still work (power/speed/sleep/timer, plus an on/off light), and a
 
 - **Onboarding a brand-new fan to Wi-Fi** still uses the Atomberg app (the credential exchange is encrypted). Once provisioned, everything here is local. Bluetooth-only control works without provisioning.
 - Model detection is series-based and approximate.
-- Local state exposes power/speed/sleep/timer/LED/brightness/colour; some raw telemetry fields are not decoded.
+- Local state exposes power/speed/sleep/timer/LED/brightness/colour. M1 runtime and energy counters are also decoded; other raw telemetry fields remain unsupported.
 
 ## Troubleshooting
 

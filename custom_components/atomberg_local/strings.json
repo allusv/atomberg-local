@@ -40,7 +40,9 @@
           "offline": "Offline"
         }
       },
-      "ble_rssi": { "name": "BLE signal" }
+      "ble_rssi": { "name": "BLE signal" },
+      "runtime": { "name": "Runtime" },
+      "energy_used": { "name": "Energy used" }
     }
   }
 }

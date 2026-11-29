@@ -93,8 +93,16 @@ class AtombergDevice:
         if series:
             self.series = series
         if state is not None:
-            self.state = state
-            self._state_event.set()
+            self._set_state(state)
+
+    def _set_state(self, state: FanState) -> None:
+        if self.state is not None:
+            if state.runtime_seconds is None:
+                state.runtime_seconds = self.state.runtime_seconds
+            if state.energy_joules is None:
+                state.energy_joules = self.state.energy_joules
+        self.state = state
+        self._state_event.set()
 
     def update_ble(self, device: BLEDevice, series: str | None, rssi: int | None) -> None:
         self.ble_device = device
@@ -141,7 +149,7 @@ class AtombergDevice:
                         await bt.send_command(command)
                         state = await bt.read_state()
                     if state is not None:
-                        self.state = state
+                        self._set_state(state)
                     else:
                         self._apply_optimistic(command)
                     return "ble"
@@ -161,6 +169,6 @@ class AtombergDevice:
                 async with ble_mod.BleTransport(self.ble_device) as bt:
                     state = await bt.read_state()
                 if state is not None:
-                    self.state = state
+                    self._set_state(state)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("%s: BLE refresh failed: %s", self.device_id, err)
