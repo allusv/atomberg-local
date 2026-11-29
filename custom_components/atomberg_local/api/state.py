@@ -39,6 +39,8 @@ class FanState:
     light_mode: str
     series: str | None = None
     raw: int = 0
+    runtime_seconds: int | None = None
+    energy_joules: int | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -49,7 +51,18 @@ class FanState:
             ATTR_BRIGHTNESS: self.brightness,
             "timer_hours": self.timer_hours,
             ATTR_LIGHT_MODE: self.light_mode,
+            "runtime_seconds": self.runtime_seconds,
+            "energy_joules": self.energy_joules,
         }
+
+
+def _parse_metric_counter(value: str) -> int | None:
+    """Parse a non-negative cumulative metric counter."""
+    counter = value.strip()
+    if not counter.isascii() or not counter.isdecimal() or len(counter) > 19:
+        return None
+    parsed = int(counter)
+    return parsed if parsed <= 2**63 - 1 else None
 
 
 def decode_state(state_string: str) -> FanState | None:
@@ -68,6 +81,11 @@ def decode_state(state_string: str) -> FanState | None:
         else LIGHT_MODE_WARM
     )
     series = parts[7].strip() if len(parts) > 7 else None
+    runtime_seconds = None
+    energy_joules = None
+    if series and series.upper() == "M1" and len(parts) > 12:
+        runtime_seconds = _parse_metric_counter(parts[11])
+        energy_joules = _parse_metric_counter(parts[12])
     return FanState(
         power=bool(v & 0x10),
         speed=v & 0x07,
@@ -78,6 +96,8 @@ def decode_state(state_string: str) -> FanState | None:
         light_mode=light_mode,
         series=series,
         raw=v,
+        runtime_seconds=runtime_seconds,
+        energy_joules=energy_joules,
     )
 
 
